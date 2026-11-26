@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ec6aa8">
+<title>Work From Malaysia</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WFM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css?v=13">
+</head>
+<body>
+
+<!-- Layar login -->
+<section id="auth" class="screen" hidden>
+  <div class="auth-card">
+    <img class="logo-img" src="icon-192.png" alt="Heny, Auryn, dan Aulia" width="120" height="120">
+    <h1>Work From Malaysia</h1>
+    <form id="authForm">
+      <label>Nama pengguna<input type="text" id="authEmail" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="heny, auryn, atau aulia" required pattern="[A-Za-z0-9._-]+"></label>
+      <label>Kata sandi<input type="password" id="authPass" autocomplete="current-password" minlength="6" required></label>
+      <button class="btn primary" id="authSubmit" type="submit">Masuk</button>
+      <button class="btn ghost" id="authToggle" type="button">Belum punya akun? Daftar</button>
+      <p id="authMsg" class="msg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<!-- Bukan anggota -->
+<section id="denied" class="screen" hidden>
+  <div class="auth-card">
+    <div class="logo">🔒</div>
+    <h1>Nama belum terdaftar</h1>
+    <p class="muted">Akun <b id="deniedEmail"></b> belum ada di daftar anggota trip. Yang bisa masuk hanya heny, auryn, dan aulia. Keluar lalu masuk lagi dengan nama yang benar.</p>
+    <button class="btn primary" id="deniedReload" type="button">Muat ulang</button>
+    <button class="btn ghost" id="deniedOut" type="button">Keluar</button>
+  </div>
+</section>
+
+<!-- Aplikasi -->
+<div id="app" hidden>
+  <header class="hud">
+    <div class="hud-title">Work From Malaysia</div>
+    <div class="hud-top">
+      <div class="hud-ava" id="hudAva"></div>
+      <div class="hud-who">
+        <div class="hud-name" id="hudName">…</div>
+        <div class="hud-rank" id="hudSub"></div>
+      </div>
+      <div class="hud-count" id="hudCount"></div>
+    </div>
+    <div class="xpbar" aria-hidden="true"><i id="hudXpFill"></i></div>
+    <div class="hud-xp"><span id="hudXp"></span><span id="hudNext"></span></div>
+  </header>
+
+  <main>
+    <section id="tab-peta" class="tab">
+      <div class="days" id="dashDays"></div>
+      <div id="dashHead" class="dayhead"></div>
+      <p id="dashSub" class="daysub" hidden></p>
+      <div id="dashNext"></div>
+      <div id="dashRoute"></div>
+      <div id="dashWarn"></div>
+      <div id="dashMoney"></div>
+      <div class="card dcard mapcard">
+        <div class="dlabel">🗺️ Peta petualangan hari ini</div>
+        <div id="board" class="board"></div>
+        <div class="dlabel">📍 Peta asli</div>
+        <div id="map"></div>
+      </div>
+      <div id="dashPlaces"></div>
+      <div id="dashPrep"></div>
+      <div id="mission" class="card mission" hidden></div>
+    </section>
+
+    <section id="tab-jadwal" class="tab" hidden>
+      <div class="days" id="schedDays"></div>
+      <div id="schedHead" class="dayhead"></div>
+      <p id="schedSub" class="daysub" hidden></p>
+      <p id="schedEst" class="estnote" hidden></p>
+      <div id="schedList" class="card list"></div>
+      <div id="tripInfo" class="stack"></div>
+    </section>
+
+    <section id="tab-tiket" class="tab" hidden>
+      <h2 class="h">Tiket & Hotel</h2>
+      <p class="muted small">Kode booking hanya terlihat oleh anggota yang sudah masuk.</p>
+      <div id="ticketList" class="stack"></div>
+    </section>
+
+    <section id="tab-bawaan" class="tab" hidden>
+      <div class="pack-head">
+        <h2 class="h">Bawaan</h2>
+        <span class="muted small" id="packProgress"></span>
+      </div>
+      <div id="packList" class="stack"></div>
+      <form id="packForm" class="card form-row">
+        <input id="packText" placeholder="Tambah barang…" required maxlength="120">
+        <select id="packCat"></select>
+        <button class="btn primary" type="submit">Tambah</button>
+      </form>
+    </section>
+
+    <section id="tab-uang" class="tab" hidden>
+      <div class="seg" id="moneySeg">
+        <button data-v="catat" aria-pressed="true">Catat</button>
+        <button data-v="ringkas" aria-pressed="false">Ringkasan</button>
+        <button data-v="riwayat" aria-pressed="false">Riwayat</button>
+      </div>
+      <div id="money-catat"></div>
+      <div id="money-ringkas" hidden></div>
+      <div id="money-riwayat" hidden></div>
+    </section>
+
+    <section id="tab-progres" class="tab" hidden>
+      <div id="progHead" class="card"></div>
+      <h2 class="h">Per hari</h2>
+      <div id="progDays" class="card list"></div>
+      <h2 class="h">Tim</h2>
+      <div id="teamList" class="card list"></div>
+      <button class="btn ghost" id="logout" type="button">Keluar dari akun</button>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="peta" aria-current="page"><span>📋</span>Dashboard</button>
+    <button data-tab="jadwal"><span>📅</span>Jadwal</button>
+    <button data-tab="tiket"><span>🎫</span>Tiket</button>
+    <button data-tab="bawaan"><span>🎒</span>Bawaan</button>
+    <button data-tab="uang"><span>💰</span>Uang</button>
+    <button data-tab="progres"><span>📊</span>Progres</button>
+  </nav>
+  <div id="toast" class="toast" role="status" hidden></div>
+</div>
+
+<div id="boot" class="screen"><div class="muted">Memuat…</div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js?v=10"></script>
+<script src="app.js?v=13"></script>
+</body>
+</html>
